@@ -1,3 +1,5 @@
+import path from "path"
+
 type ResultInfoBase = { error?: any }
 export function formatResultList<T extends ResultInfoBase>(list: T[]) {
   return list.reduce((acc, item) => {
@@ -45,3 +47,11 @@ export async function executeApiMethod<T>({
   }
 }
 
+
+
+
+
+
+export function getSourceFilesGlobFromEntrances(entrances: string[]): string[] {
+  return entrances.map(dir => path.normalize(`${dir}/**/*.ts`))
+}

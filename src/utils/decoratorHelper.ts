@@ -10,7 +10,7 @@ interface MethodContext {
 
 
 export function createMethodDecorator<Options>(
-  handler: (methodContext: MethodContext, options?: Options) => any,
+  handler: (ctx: MethodContext, options?: Options) => any,
   defaultOptions?: Options
 ) {
 

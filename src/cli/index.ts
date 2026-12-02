@@ -8,11 +8,11 @@ import { isExported, output_dir, output_file, positionals, ts_config_path } from
 import { DECO_NAME_C, DECO_NAME_M } from '../constant';
 import { ExecuteApiMethodResult, executeState } from '../state';
 import { TypeTransformer } from '../transformer';
-import { formatResultList } from '../utils';
+import { formatResultList, getSourceFilesGlobFromEntrances } from '../utils';
 
 // console.log('positionals', positionals)
 
-const sourceFilesGlob = positionals.map(dir => path.normalize(`${dir}/**/*.ts`))
+const sourceFilesGlob = getSourceFilesGlobFromEntrances(positionals)
 const out_put_target = path.resolve(output_dir, output_file)
 
 // console.log('arg', _arg)

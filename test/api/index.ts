@@ -2,15 +2,15 @@
 import { gen_type_c, gen_type_m } from "gen-api-types";
 
 const asleep = (t = 1000) => new Promise(r => setTimeout(r, t))
-const aa = '99'
+const aa = true
 @gen_type_c()
 export class SampleApi {
   @gen_type_m({
     args: [aa],
     typeName: "GetListResult"
   })
-  static async getList(id: number) {
 
+  static async getList(id: number) {
     return asleep(1000).then(() => {
       return ({ name: "zs", id })
     })
