@@ -1,4 +1,5 @@
 import path from "path"
+import { ApiMethod } from "../generation/types"
 
 type ResultInfoBase = { error?: any }
 export function formatResultList<T extends ResultInfoBase>(list: T[]) {
@@ -22,11 +23,15 @@ export function promiseWithResolvers<T>() {
   }
 }
 
+
+
+
+
 export async function executeApiMethod<T>({
   method,
   timeout = 10 * 1000
 }: {
-  method: () => T | PromiseLike<T>
+  method: ApiMethod<T>
   timeout?: number
 }): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -54,4 +59,14 @@ export async function executeApiMethod<T>({
 
 export function getSourceFilesGlobFromEntrances(entrances: string[]): string[] {
   return entrances.map(dir => path.normalize(`${dir}/**/*.ts`))
+}
+
+
+export function logResultList(title: string, successLis: any[], errorList: any[]) {
+  console.group(`\r\n${title}`)
+  console.table({
+    "✔️ Success": successLis.map(item => item.fullMethodName).join(' '),
+    "❌ Error": errorList.map(item => item.fullMethodName).join(' ')
+  })
+  console.groupEnd()
 }

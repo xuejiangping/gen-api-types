@@ -20,6 +20,16 @@ export class SampleApi {
   getWeather(): Promise<Response_SampleApi_getWeather> {
     return fetch('http://t.weather.sojson.com/api/weather/city/101030100').then(r => r.json())
   }
+
+
+  @gen_type_m({
+    args: [[1, 2]]
+  })
+  async test333(arg1: any) {
+    return asleep(1000).then(() => {
+      return ({ name: "zs", arg1 })
+    })
+  }
 }
 
 // console.log('加载 test/api/index.ts')
