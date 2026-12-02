@@ -18,6 +18,7 @@
   "scripts": {
     "test": "vitest",
     "publish:patch": "npm version patch && git push --tags  && npm publish",
+    "publish:minor": "npm version minor && git push --tags  && npm publish",
     "preinstall": "echo preinstall 。。。",
     "postinstall": "echo postinstall 。。。",
     "gat": "gat -o test/output test/api "
