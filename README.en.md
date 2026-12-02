@@ -2,11 +2,11 @@
 
 #### Introduction
 
-🚀 A CLI tool for automatically generating request interface return types
+🚀 A CLI tool for automatically generating API response types
 
-In TypeScript projects, you often need to write interface return types. However, it's troublesome to manually write them every time by referring to the API documentation. If you encounter third-party interfaces or incomplete documentation, you need to debug the interface first before writing the return types, which is quite a headache.
+In TypeScript projects, you often need to write API response types. Manually referring to API documentation can be tedious, especially when working with third-party APIs or incomplete documentation that requires debugging the endpoint before its response type can be written.
 
-With this tool, we can mark request interface classes and methods through TypeScript decorators, then dynamically call these interfaces and convert the returned data into TypeScript type definition files, which can be directly used in projects.
+With this tool, you can mark API classes and methods with TypeScript decorators, call the marked methods, and convert the returned data into type definition files for use in your project.
 
 > Note:
 >
@@ -29,20 +29,25 @@ npm install gen-api-types -D
 ```ts
 import { gen_type_c, gen_type_m } from 'gen-api-types'
 
+const asleep = (t = 1000) => new Promise(r => setTimeout(r, t))
+const aa = 99
+
 @gen_type_c()
-export class TestApi {
+export class SampleApi {
 	@gen_type_m({
-		args: [100],
-		typeName: 'XXX',
+		args: [aa],
+		typeName: 'GetListResult',
 	})
-	static async getList(id: number): Promise<XXX> {
+	/** Simulated async request */
+	getList(id: number) {
 		return asleep(1000).then(() => {
 			return { name: 'zs', id }
 		})
 	}
 
 	@gen_type_m()
-	getWeather(): Promise<Response_TestApi_getWeather> {
+	/** Real async request */
+	static async getWeather() {
 		return fetch('http://t.weather.sojson.com/api/weather/city/101030100').then(r => r.json())
 	}
 }
@@ -103,6 +108,12 @@ Available commands:
 
 The CLI scans `.ts` files in the input directories to find marked classes, methods, and their modules. It then imports those modules so decorators can register tasks. After all modules have loaded, the Runner invokes the registered API methods and converts successful results into a type declaration file. Each API method has a default execution timeout of 5 seconds; registered methods run concurrently.
 
+After generating the declaration file, the CLI also completes the return type annotations of successful API methods using their generated type names. For example, an async method is updated to return `Promise<Response_TestApi_getWeather>`, while a synchronous method is updated to return `Response_TestApi_getList`. Methods whose requests fail are not modified.
+
+This step modifies the API source files directly. Review the changes with `git diff` after generation to verify the completed annotations.
+
+> Note: The completion logic uses `fullMethodName` (`ClassName.methodName`) to match execution results back to API methods. It does not currently include the module path, so every `ClassName.methodName` pair across the scanned modules must be unique. If different modules contain a class and method with the same names, a type may be written to the wrong method. Avoid such duplicates or carefully review the generated source changes.
+
 Command output:
 
 ```shell
@@ -110,7 +121,7 @@ Command output:
 sourceFilesGlob [ 'src\\**\\*.ts' ]
 ✅ API type generation completed: /path/to/api-types.d.ts
 
-# If a request fails, its type is skipped; types are generated only for successful requests.
+# If a request fails, that method is skipped; types are generated only for successful requests.
 sourceFilesGlob [ 'test/api/**/*.ts' ]
 ❌ SampleApi.testError execute error: ReferenceError: arg is not defined
 
@@ -124,7 +135,113 @@ Request results:
 ✅ API type generation completed: /path/to/api-types.d.ts
 ```
 
-##### 3. Using the types
+##### 3. Automatically complete API method return types
+
+After type generation, the CLI automatically adds return type annotations to the API methods. You do not need to add them manually.
+
+```ts
+import { gen_type_c, gen_type_m } from 'gen-api-types'
+
+const asleep = (t = 1000) => new Promise(r => setTimeout(r, t))
+const aa = 99
+
+@gen_type_c()
+export class SampleApi {
+	@gen_type_m({
+		args: [aa],
+		typeName: 'GetListResult',
+	})
+	/** Simulated async request */
+	getList(id: number): Promise<GetListResult> {
+		return asleep(1000).then(() => {
+			return { name: 'zs', id }
+		})
+	}
+
+	@gen_type_m()
+	/** Real async request */
+	static async getWeather(): Promise<Response_SampleApi_getWeather> {
+		return fetch('http://t.weather.sojson.com/api/weather/city/101030100').then(r => r.json())
+	}
+}
+
+const weather = await SampleApi.getWeather()
+// weather has type Response_SampleApi_getWeather
+
+const cityInfo = weather.cityInfo
+// cityInfo has type Response_SampleApi_getWeather['cityInfo']:
+// {
+//   city: string;
+//   citykey: string;
+//   parent: string;
+//   updateTime: string;
+// }
+```
+
+The return-type completion logic works as follows:
+
+```ts
+/**
+ * Automatically completes API method return types.
+ */
+export async function completeReturnTypeToApiMethod(moduleMap: ScanModuleMap, typeList: TypeList) {
+	const p = new Project()
+	moduleMap.forEach((fullMethods, modulePath) => {
+		const sf = p.addSourceFileAtPath(modulePath)
+		fullMethods.forEach(fullMethodName => {
+			const [className, methodName] = fullMethodName.split('.')
+			const cs = sf.getClass(className)
+			const m = cs?.getMethod(methodName)
+			const oldReturnTypeText = m?.getReturnType().getText()
+			const isAsync = oldReturnTypeText?.startsWith('Promise<') || m?.isAsync()
+
+			const typeName = typeList.find(item => item.fullMethodName === fullMethodName)?.typeName
+			if (m && typeName) {
+				m?.setReturnType(isAsync ? `Promise<${typeName}>` : typeName)
+			}
+		})
+	})
+	return p.save()
+}
+```
+
+###### About `fullMethodName`
+
+`fullMethodName` (`className.methodName`) must be unique across all scanned modules. Otherwise, a generated `typeName` may be matched to the wrong method. When `gen_type_m` registers an API method, the module path is not available, so `fullMethodName` is currently used as the identifier. Different modules can therefore contain the same `fullMethodName`.
+
+The current decorator registration looks like this:
+
+```ts
+export const gen_type_m = createMethodDecorator(async ({ target, propertyKey, descriptor }, { typeName, args }: GenTypeOptions = { args: [] }) => {
+	const className = typeof target == 'function' ? target.name : target.constructor.name
+	const fullMethodName = `${className}.${propertyKey}`
+	typeName ??= `Response_${className}_${propertyKey}`
+	const handler = () => descriptor.value.apply(target, args)
+	registry.register({
+		key: descriptor.value,
+		meta: { typeName, name: fullMethodName, handler },
+	})
+})
+```
+
+It may be possible to infer the source module from `Error.stack`, but this approach is not used for now:
+
+```ts
+export const gen_type_c = createClassDecorator((ctx, options) => {
+	console.log(new Error())
+})
+```
+
+The stack trace includes a frame from the API module (for example, `project/test/api/index.ts`). However, parsing stack traces to obtain a file path is not preferred at this time.
+
+###### How async return types are determined
+
+The generated type is wrapped in `Promise<${typeName}>` if either condition is true:
+
+1. TypeScript resolves the method's existing return type to a Promise, such as `Promise<SomeType>` (`oldReturnTypeText` starts with `Promise<`).
+2. The method is declared with the `async` keyword (`m?.isAsync()` is `true`).
+
+##### 4. Using the types
 
 By default, a type definition file api-types.d.ts is generated, and the type declarations are not exported:
 
@@ -133,16 +250,16 @@ type XXX = { name: string };
 type Response_TestApi_getWeather = {...}
 ```
 
-You can configure `include` in tsconfig.json to reference it:
+You can include it in `tsconfig.json`:
 
 ```json
 // tsconfig.json
 {
-	"include": ["api-types.d.ts"]
+	"include": ["path/to/api-types.d.ts"]
 }
 ```
 
-Or reference it directly at the top of the interface module file:
+Or reference it at the top of a module:
 
 ```ts
 /// <reference path="./api-types.d.ts" />
@@ -157,22 +274,22 @@ export class TestApi {
 const data = await TestApi.getWeather()
 ```
 
-If you want to generate exported type declarations, add `--isExported` when running the command:
+To generate exported type declarations, use the `--isExported` CLI option:
 
 ```shell
 npx gen-api-types --isExported -o output_dir -O output_file_name ./api_dir1 ./api_dir2
 ```
 
-Generated output example:
+Generated output:
 
 ```ts
 export type XXX = { name: string };
 export type Response_TestApi_getWeather = {...}
 ```
 
-##### 4. Vite plugin
+##### 5. Vite plugin
 
-Decorators are needed for type generation, but they normally should not execute when the business application runs or builds. In a Vite project, use the plugin to remove `gen_type_c` and `gen_type_m` from the transformed business code:
+The decorators are intended for type generation and should not affect application code. In a Vite project, use the `removeGatDecorators` plugin to remove `gen_type_c` and `gen_type_m` from source code during production builds:
 
 ```ts
 // vite.config.ts
@@ -184,9 +301,7 @@ export default defineConfig({
 })
 ```
 
-The plugin processes `.ts` and `.tsx` files and supports single-line and multi-line decorator options. It removes decorators by the names `gen_type_c` and `gen_type_m`.
-
-The Vite plugin only affects Vite's transform pipeline. It is not involved when the CLI imports and executes API modules.
+The plugin processes `.ts` files and currently removes decorators named `gen_type_c` and `gen_type_m`.
 
 #### VS Code Extension
 
@@ -196,7 +311,7 @@ If you use `gen-api-types` in VS Code, you can install the companion extension [
 
 The extension does not bundle the CLI. It invokes the version of `gen-api-types` installed locally in the current project.
 
-After installing the extension, right-click in a `.ts` or `.tsx` file containing the decorated APIs and select `Generate API Return Types (gen-api-types)`. By default, the extension will:
+After installing the extension, right-click in a `.ts` file containing the decorated APIs and select `Generate API Return Types (gen-api-types)`. By default, the extension will:
 
 - Use the directory containing the current TypeScript file as the `api_dirs` argument
 - Generate the type file in the same directory as the current TypeScript file

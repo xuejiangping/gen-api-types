@@ -5,7 +5,7 @@ import * as path from 'path';
 import { isExported, output_dir, output_file, positionals } from '../argv';
 import { runner, scanner } from '../generation';
 import { importApiModule } from '../generation/moduleLoader';
-import { completeTypeToApiMethod, createDeclarationFile } from '../transformer';
+import { completeReturnTypeToApiMethod, createDeclarationFile } from '../transformer';
 import { formatResultList, getSourceFilesGlobFromEntrances, logResultList } from '../utils';
 
 
@@ -36,7 +36,7 @@ async function main() {
     const out_put_target = path.resolve(output_dir, output_file)
     await createDeclarationFile(executeSuccessList, out_put_target, isExported)
 
-    await completeTypeToApiMethod(modules, executeSuccessList)
+    await completeReturnTypeToApiMethod(modules, executeSuccessList)
 
     console.log('✅ API 类型生成完成：', out_put_target);
   } catch (error) {

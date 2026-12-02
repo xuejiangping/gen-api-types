@@ -14,7 +14,7 @@ export interface GenTypeOptions {
 
 
 export const gen_type_c = createClassDecorator((ctx, options) => {
-
+  // console.log(new Error())
 })
 
 export const gen_type_m = createMethodDecorator(async (
