@@ -19,7 +19,7 @@
 1.npm 安装
 
 ```shell
-npm install gen-api-types
+npm install gen-api-types -D
 ```
 
 #### 使用说明
@@ -31,10 +31,7 @@ import { gen_type_c, gen_type_m } from 'gen-api-types'
 
 @gen_type_c()
 export class TestApi {
-	@gen_type_m({
-		args: [100],
-		typeName: 'XXX',
-	})
+	@gen_type_m({ args: [100], typeName: 'XXX' })
 	static async getList(id: number): Promise<XXX> {
 		return asleep(1000).then(() => {
 			return { name: 'zs', id }

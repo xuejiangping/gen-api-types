@@ -19,7 +19,7 @@ With this tool, we can mark request interface classes and methods through TypeSc
 1. npm installation
 
 ```shell
-npm install gen-api-types
+npm install gen-api-types -D
 ```
 
 #### Usage
