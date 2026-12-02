@@ -26,7 +26,8 @@
     "generate types",
     "TypeScript",
     "Cli",
-    "API"
+    "API",
+    "gat"
   ],
   "files": [
     "bin",

@@ -11,7 +11,7 @@ With this tool, we can mark request interface classes and methods through TypeSc
 > Note:
 >
 > 1. Because this tool uses TypeScript method decorators, APIs must be written as **API classes + API methods**.
-> 2. The CLI dynamically imports and executes marked API modules through the project's bundled `tsx` runtime. No global `tsx` installation is required.
+> 2. The CLI dynamically imports modules containing marked methods. Module-level code runs during import; decorators only register tasks, and the CLI calls the registered API methods afterward.
 > 3. API methods are executed for real in the CLI process. Make sure required environment variables, network access, and authentication are available.
 
 #### Installation
@@ -51,10 +51,10 @@ export class TestApi {
 As shown in the code above:
 
 - `@gen_type_c()` marks an API class.
-- `@gen_type_m()` marks a method to execute and convert.
+- `@gen_type_m()` marks a method to execute and convert. The decorator registers the task; the Runner invokes the API method after the CLI has loaded the modules.
 - `args: any[]` contains the arguments passed to the method. Both static and non-static methods are supported.
 - `typeName: string` is the generated type name. If omitted, it defaults to `Response_${ClassName}_${MethodName}`.
-- Prefer the exported `gen_type_c` and `gen_type_m` aliases. `GatDecorator` is the internal container used for constant-based decorator names and is not required in business code.
+- The marked class is only a decorator carrier; the Runner does not instantiate it. Non-static methods must not depend on `this` or instance fields.
 
 Decorator options may span multiple lines:
 
@@ -101,21 +101,13 @@ You can also use it by configuring scripts in package.json:
 }
 ```
 
-The CLI scans `.ts` files in the input directories, finds marked classes and methods, and dynamically imports the modules containing them. The decorators execute the API methods during module import; the declaration file is generated after all marked methods finish.
+The CLI scans `.ts` files in the input directories to find marked classes, methods, and their modules. It then imports those modules so decorators can register tasks. After all modules have loaded, the Runner invokes the registered API methods and converts successful results into a declaration file. Each API method has a default execution timeout of 5 seconds; registered methods run concurrently.
 
 Command output:
 
 ```shell
-🚀 Start generating API types...
 sourceFilesGlob [ 'src\\**\\*.ts' ]
-Request results:
-  ┌────────────────┬──────────────────────────────────────┐
-  │ (index)        │ Values                               │
-  ├────────────────┼──────────────────────────────────────┤
-  │ ✔️ successList │ 'TestApi.getList TestApi.getWeather' │
-  │ ❌ errorList   │ ''                                   │
-  └────────────────┴──────────────────────────────────────┘
-✅ API type generation completed
+✅ API type generation completed: /path/to/api-types.d.ts
 ```
 
 ##### 3. Using the types
@@ -178,7 +170,7 @@ export default defineConfig({
 })
 ```
 
-The plugin processes `.ts` and `.tsx` files and supports single-line and multi-line decorator options. Use the `gen_type_c` and `gen_type_m` aliases in business code; direct `GatDecorator.gen_type_m()` calls do not match the plugin's current decorator names.
+The plugin processes `.ts` and `.tsx` files and supports single-line and multi-line decorator options. It removes decorators by the names `gen_type_c` and `gen_type_m`.
 
 The Vite plugin only affects Vite's transform pipeline. It is not involved when the CLI imports and executes API modules.
 
