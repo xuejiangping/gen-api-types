@@ -47,7 +47,7 @@ function getModulePathSet() {
         // 4. 检查方法是否被我们的装饰器标记
         const m_deco = method.getDecorator(DECO_NAME_M)
         if (!m_deco) continue
-        executeState.emit(executeState.ADD_TASK, fullMethodName)
+        executeState.addTask(fullMethodName)
         const modulePath = sourceFile.getFilePath()
         if (!modulePathSet.has(modulePath)) modulePathSet.add(modulePath)
 

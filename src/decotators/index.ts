@@ -43,13 +43,17 @@ export class GatDecorator {
           console.error(`❌ ${fullMethodName} execute error:`, error)
           resultInfo = { error, fullMethodName, typeName }
         } finally {
-          executeState.emit(executeState.EXECUTE_END, resultInfo)
+          executeState.complete(resultInfo)
         }
       })();
 
     };
   }
 }
+
+
+
+
 
 export const gen_type_c = GatDecorator[DECO_NAME_C]
 export const gen_type_m = GatDecorator[DECO_NAME_M]

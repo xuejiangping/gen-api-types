@@ -1,4 +1,3 @@
-import EventEmitter from "events"
 import { promiseWithResolvers } from "../utils/index.ts"
 
 export type ExecuteApiMethodResult = {
@@ -10,34 +9,24 @@ export type ExecuteApiMethodResult = {
 
 
 
-export class ExecuteState extends EventEmitter {
-
-  EXECUTE_END = 'executeEnd'
-  TASKLIST_CLEAR = 'taskClear'
-  ADD_TASK = 'addTask'
+export class ExecuteState {
   private resultList: ExecuteApiMethodResult[] = []
   private taskList: string[] = []
-  promiseWithResolvers = promiseWithResolvers<ExecuteApiMethodResult[]>()
-  constructor() {
-    super()
-    this.init()
-  }
-  init() {
-    this.addListener(this.EXECUTE_END, (result: ExecuteApiMethodResult) => {
-      this.resultList.push(result)
-      if (this.resultList.length === this.taskList.length) {
-        this.emit(this.TASKLIST_CLEAR, this.resultList)
-        this.promiseWithResolvers?.resolve(this.resultList)
-      }
-    })
+  private readonly promiseWithResolvers = promiseWithResolvers<ExecuteApiMethodResult[]>()
 
-    this.addListener(this.ADD_TASK, (taskName) => {
-      this.taskList.push(taskName)
-    })
+  addTask(taskName: string) {
+    this.taskList.push(taskName)
+  }
+
+  complete(result: ExecuteApiMethodResult) {
+    this.resultList.push(result)
+    if (this.resultList.length === this.taskList.length) {
+      this.promiseWithResolvers.resolve(this.resultList)
+    }
   }
 
   get promise() {
-    return this.promiseWithResolvers?.promise
+    return this.promiseWithResolvers.promise
   }
 
 }
