@@ -3,7 +3,7 @@
 
 import * as path from 'path';
 import { isExported, output_dir, output_file, positionals } from '../argv';
-import { registry, runner, scanner } from '../generation';
+import { runner, scanner } from '../generation';
 import { importApiModule } from '../generation/moduleLoader';
 import { createDeclarationFile } from '../transformer';
 import { formatResultList, getSourceFilesGlobFromEntrances, logResultList } from '../utils';
@@ -25,9 +25,7 @@ async function main() {
     }
 
     await importApiModule(Array.from(modules.keys()))
-    registry.taskeys
 
-    modules
     const executeResultList = await runner.run()
 
     const { successList: executeSuccessList, errorList: executeErrorList } = formatResultList(executeResultList)

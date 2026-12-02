@@ -1,7 +1,7 @@
 import { ApiMethod } from "./types"
 
 type Task = {
-  key: string | symbol
+  key: string | symbol | object
   meta: {
     name: string
     handler: ApiMethod

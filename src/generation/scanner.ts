@@ -42,5 +42,11 @@ export class Scanner {
     return moduleMap
   }
 
+  get methods() {
+    return Array.from(this.cacheResult?.values()!).flatMap(item => [...item])
+  }
+
+
+
 
 }

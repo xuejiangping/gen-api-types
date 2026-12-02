@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 
 /**
- * 引入包含标记的方法的模块，触发装饰器执行，记录执行结果
+ * 引入包含标记的方法的模块，触发装饰器执行
  * @param modulePathSet 
  * @returns 
  */
