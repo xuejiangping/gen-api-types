@@ -19,7 +19,7 @@
 1.npm 安装
 
 ```shell
-npm install gen-api-types -D
+npm install gen-api-types
 ```
 
 #### 使用说明
@@ -51,8 +51,8 @@ export class TestApi {
 如上面代码所示:
 
 - `@gen_type_c()` 标记 API 类。
-- `@gen_type_m()` 标记需要执行并生成类型的方法；装饰器负责登记任务，API 方法会在 CLI 加载完模块后由 Runner 调用。
-- `args: any[]` 是调用方法时传入的参数，支持静态方法和非静态方法。
+- `@gen_type_m()` 标记需要执行并生成类型的方法；装饰器负责登记任务，API 方法会在 CLI 加载完模块后由 Runner 调用，支持静态方法和非静态方法
+- `args: any[]` 调用方法时传入的参数
 - `typeName: string` 是生成的类型名称；不指定时默认为 `Response_${类名}_${方法名}`。
 - 标记类仅用于承载装饰器；Runner 不会创建类实例。普通方法不要依赖 `this` 或实例字段。
 
@@ -71,7 +71,7 @@ export class TestApi {
 
 CLI 默认会为单个 API 方法设置 5 秒执行超时。超时、同步异常或 Promise rejection 都会被记录为该方法的执行失败；超时只能停止等待，不能取消已经发出的底层请求。
 
-##### 2. 执行命令
+##### 2. 执行命令 (`gen-api-types`、`gat`)
 
 ```shell
 npx gen-api-types  -o output_dir -O output_file_name ./api_dir1 ./api_dir2
@@ -96,18 +96,43 @@ Options:
 ```json
 {
 	"scripts": {
-		"gen_types": "gen-api-types -o output_dir -O output_file_name ./api_dir1 ./api_dir2"
+		"gat": "gat -o output_dir -O output_file_name ./api_dir1 ./api_dir2"
 	}
 }
 ```
 
-CLI 会扫描输入目录中的 `.ts` 文件，找到标记的类和方法及其所属模块。随后动态导入这些模块，使装饰器登记任务；全部模块加载完成后，Runner 才调用登记的 API 方法，并将成功结果转换为声明文件。每个 API 方法的默认执行超时为 5 秒；多个已登记方法会并发执行。
+可用的的命令：
+
+```json
+ "bin": {
+    "gen-api-types": "bin/index.js",
+    "gat": "bin/index.js"
+  },
+```
+
+CLI 会扫描输入目录中的 `.ts` 文件，找到标记的类和方法及其所属模块。随后动态导入这些模块，使装饰器登记任务；全部模块加载完成后，Runner 才调用登记的 API 方法，并将成功结果转换为类型声明文件。每个 API 方法的默认执行超时为 5 秒；多个已登记方法会并发执行。
 
 命令输出：
 
 ```shell
+# 无错误时
 sourceFilesGlob [ 'src\\**\\*.ts' ]
 ✅ API 类型生成完成： /path/to/api-types.d.ts
+
+
+# 包含请求错误时，会忽略该条请求的类型，只生成 Success 的类型
+
+sourceFilesGlob [ 'test/api/**/*.ts' ]
+❌ SampleApi.testError execute error: ReferenceError: arg is not defined
+
+请求结果：
+  ┌───────────┬──────────────────────────────────────────┐
+  │ (index)   │ Values                                   │
+  ├───────────┼──────────────────────────────────────────┤
+  │ ✔️ Success │ 'SampleApi.getWeather SampleApi.getList' │
+  │ ❌ Error  │ 'SampleApi.testError'                    │
+  └───────────┴──────────────────────────────────────────┘
+✅ API 类型生成完成： /Users/xuejiangping/Desktop/demo/gen-api-types/test/output/api-types.d.ts
 ```
 
 ##### 3. 使用类型

@@ -25,9 +25,10 @@ export class SampleApi {
   @gen_type_m({
     args: [[1, 2]]
   })
-  async test333(arg1: any) {
+  async testError(arg1: any) {
     return asleep(1000).then(() => {
-      return ({ name: "zs", arg1 })
+
+      return ({ name: "zs", arg })
     })
   }
 }

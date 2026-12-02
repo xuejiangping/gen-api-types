@@ -19,7 +19,7 @@ With this tool, we can mark request interface classes and methods through TypeSc
 1. npm installation
 
 ```shell
-npm install gen-api-types -D
+npm install gen-api-types
 ```
 
 #### Usage
@@ -51,8 +51,8 @@ export class TestApi {
 As shown in the code above:
 
 - `@gen_type_c()` marks an API class.
-- `@gen_type_m()` marks a method to execute and convert. The decorator registers the task; the Runner invokes the API method after the CLI has loaded the modules.
-- `args: any[]` contains the arguments passed to the method. Both static and non-static methods are supported.
+- `@gen_type_m()` marks a method to execute and convert. The decorator registers the task; the Runner invokes the API method after the CLI has loaded the modules. Both static and non-static methods are supported.
+- `args: any[]` contains the arguments passed to the method.
 - `typeName: string` is the generated type name. If omitted, it defaults to `Response_${ClassName}_${MethodName}`.
 - The marked class is only a decorator carrier; the Runner does not instantiate it. Non-static methods must not depend on `this` or instance fields.
 
@@ -69,9 +69,9 @@ Decorator options may span multiple lines:
 
 If TypeScript reports the decorator error "The runtime will invoke the decorator with 2 arguments, but the decorator expects 3", set `compilerOptions.experimentalDecorators` to `true` in `tsconfig.json`.
 
-The CLI currently applies a 3-second execution timeout to each API method. Timeouts, synchronous exceptions, and rejected promises are reported as execution failures. A timeout stops waiting for the result but cannot cancel an underlying request that has already started.
+The CLI applies a default 5-second execution timeout to each API method. Timeouts, synchronous exceptions, and rejected promises are reported as execution failures. A timeout stops waiting for the result but cannot cancel an underlying request that has already started.
 
-##### 2. Execute command
+##### 2. Execute command (`gen-api-types`, `gat`)
 
 ```shell
 npx gen-api-types -o output_dir -O output_file_name ./api_dir1 ./api_dir2
@@ -96,17 +96,40 @@ You can also use it by configuring scripts in package.json:
 ```json
 {
 	"scripts": {
-		"gen_types": "gen-api-types -o output_dir -O output_file_name ./api_dir1 ./api_dir2"
+		"gat": "gat -o output_dir -O output_file_name ./api_dir1 ./api_dir2"
 	}
 }
 ```
 
-The CLI scans `.ts` files in the input directories to find marked classes, methods, and their modules. It then imports those modules so decorators can register tasks. After all modules have loaded, the Runner invokes the registered API methods and converts successful results into a declaration file. Each API method has a default execution timeout of 5 seconds; registered methods run concurrently.
+Available commands:
+
+```json
+"bin": {
+  "gen-api-types": "bin/index.js",
+  "gat": "bin/index.js"
+},
+```
+
+The CLI scans `.ts` files in the input directories to find marked classes, methods, and their modules. It then imports those modules so decorators can register tasks. After all modules have loaded, the Runner invokes the registered API methods and converts successful results into a type declaration file. Each API method has a default execution timeout of 5 seconds; registered methods run concurrently.
 
 Command output:
 
 ```shell
+# When there are no errors
 sourceFilesGlob [ 'src\\**\\*.ts' ]
+✅ API type generation completed: /path/to/api-types.d.ts
+
+# If a request fails, its type is skipped; types are generated only for successful requests.
+sourceFilesGlob [ 'test/api/**/*.ts' ]
+❌ SampleApi.testError execute error: ReferenceError: arg is not defined
+
+Request results:
+  ┌───────────┬──────────────────────────────────────────┐
+  │ (index)   │ Values                                   │
+  ├───────────┼──────────────────────────────────────────┤
+  │ ✔️ Success │ 'SampleApi.getWeather SampleApi.getList' │
+  │ ❌ Error  │ 'SampleApi.testError'                    │
+  └───────────┴──────────────────────────────────────────┘
 ✅ API type generation completed: /path/to/api-types.d.ts
 ```
 
