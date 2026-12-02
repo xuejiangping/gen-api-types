@@ -22,6 +22,7 @@ function inferType(value: any): string {
     return "any";
   }
 }
+export type SourceList = { value: any, typeName: string }[]
 
 
 export class TypeTransformer {
@@ -35,27 +36,18 @@ export class TypeTransformer {
   }
 
   createSourceFile(filePath: string) {
-    // try {
-    //   return project.addSourceFileAtPath(filePath);
-    // } catch (error) {
-    //   return project.createSourceFile(filePath);
-    // }
     return this.project.createSourceFile(filePath, '', { overwrite: true });
   }
 
-  // 根据运行时对象生成类型定义
 
-  generateTypeFromObject(val: any, typeName: string) {
-    // 4. 添加类型别名
-    this.sourceFile.addTypeAlias({
-      name: typeName,
-      isExported: this.isExported,
-      type: inferType(val)
-    });
-    // if (typeName == 'Res_Weather') throw Error('res_weather  test error')
-  }
-  async transform(res: any, typeName: string, isAsync = true) {
-    this.generateTypeFromObject(res, typeName)
+  async transform(sourceList: SourceList, isAsync = true) {
+    this.sourceFile.addTypeAliases(
+      sourceList.map(({ value, typeName }) => ({
+        name: typeName,
+        isExported: this.isExported,
+        type: inferType(value)
+      }))
+    )
     await this.sourceFile.save();
   }
 

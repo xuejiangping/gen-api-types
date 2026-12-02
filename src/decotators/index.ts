@@ -13,11 +13,10 @@ export interface GenTypeOptions {
 
 
 
-
-
 export const gen_type_c = createClassDecorator((ctx, options) => {
 
 })
+
 export const gen_type_m = createMethodDecorator(async (
   { target, propertyKey, descriptor },
   { typeName, args }: GenTypeOptions = { args: [] }

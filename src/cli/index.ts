@@ -5,7 +5,7 @@ import * as path from 'path';
 import { isExported, output_dir, output_file, positionals } from '../argv';
 import { runner, scanner } from '../generation';
 import { importApiModule } from '../generation/moduleLoader';
-import { createDeclarationFile } from '../transformer';
+import { completeTypeToApiMethod, createDeclarationFile } from '../transformer';
 import { formatResultList, getSourceFilesGlobFromEntrances, logResultList } from '../utils';
 
 
@@ -24,7 +24,9 @@ async function main() {
       process.exit(0)
     }
 
-    await importApiModule(Array.from(modules.keys()))
+    const modulePathList = Array.from(modules.keys())
+
+    await importApiModule(modulePathList)
 
     const executeResultList = await runner.run()
 
@@ -32,12 +34,11 @@ async function main() {
     if (executeErrorList.length) logResultList('请求结果：', executeSuccessList, executeErrorList)
 
     const out_put_target = path.resolve(output_dir, output_file)
-    const transformList = await createDeclarationFile(executeSuccessList, out_put_target, isExported)
-    const { successList: transformSuccessList, errorList: transformErrorList } = formatResultList(transformList)
+    await createDeclarationFile(executeSuccessList, out_put_target, isExported)
 
-    if (transformErrorList.length) logResultList('转换结果：', transformSuccessList, transformErrorList)
+    await completeTypeToApiMethod(modules, executeSuccessList)
 
-    if (transformSuccessList.length) console.log('✅ API 类型生成完成：', out_put_target);
+    console.log('✅ API 类型生成完成：', out_put_target);
   } catch (error) {
     console.error('❌ 出错了', error)
     process.exitCode = 1

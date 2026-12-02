@@ -53,15 +53,6 @@ export class TestApi {
 - `typeName: string` 是生成的类型名称；不指定时默认为 `Response_${类名}_${方法名}`。
 - 标记类仅用于承载装饰器；Runner 不会创建类实例。普通方法不要依赖 `this` 或实例字段。
 
-装饰器参数可以跨多行书写：
-
-```ts
-@gen_type_m({
-	args: [100],
-	typeName: 'XXX'
-})
-```
-
 > 注意：
 
 若使用装饰器时 TypeScript 报错“运行时将使用 2 个自变量调用修饰器，但修饰器需要 3 个”，请将 `tsconfig.json` 中的 `compilerOptions.experimentalDecorators` 设置为 `true`。

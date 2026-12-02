@@ -56,15 +56,6 @@ As shown in the code above:
 - `typeName: string` is the generated type name. If omitted, it defaults to `Response_${ClassName}_${MethodName}`.
 - The marked class is only a decorator carrier; the Runner does not instantiate it. Non-static methods must not depend on `this` or instance fields.
 
-Decorator options may span multiple lines:
-
-```ts
-@gen_type_m({
-	args: [100],
-	typeName: 'XXX'
-})
-```
-
 > Note:
 
 If TypeScript reports the decorator error "The runtime will invoke the decorator with 2 arguments, but the decorator expects 3", set `compilerOptions.experimentalDecorators` to `true` in `tsconfig.json`.
