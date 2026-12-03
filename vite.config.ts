@@ -10,7 +10,9 @@ export default defineConfig({
   plugins: [
     dts({
       tsconfigPath: path.resolve(root, 'tsconfig.build.json'),
+      // include: ['src/index.ts'],
       include: ['src/**/*.ts'],
+
       exclude: ['test/**'],
       bundleTypes: true,
       beforeWriteFile: (_filePath, content) => ({

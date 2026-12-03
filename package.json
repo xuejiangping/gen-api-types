@@ -12,15 +12,15 @@
   },
   "type": "module",
   "bin": {
-    "gen-api-types": "dist/cli.js",
-    "gat": "dist/cli.js"
+    "gen-api-types": "bin/index.js",
+    "gat": "bin/index.js"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/xuejiangping/gen-api-types.git"
   },
   "scripts": {
-    "build": "vite build && node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist/cli.d.ts', { force: true })\"",
+    "build": "vite build && rm dist/cli.d.ts",
     "test": "vitest",
     "publish:patch": "npm version patch && git push --tags  && npm publish",
     "publish:minor": "npm version minor && git push --tags  && npm publish",
