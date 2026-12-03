@@ -10,9 +10,15 @@ const ss= p.addSourceFilesAtPaths(
 )
 
 
-
 let c=ss[0].getClass('SampleApi')
 let m=c?.getMethod('getList')
+
+
+let deco1 = m?.getDecorator('gen_type_m')
+
+
+deco1?.remove()
+
 m?.setReturnType('[fuck]')
 ss[0].save()
 // debugger

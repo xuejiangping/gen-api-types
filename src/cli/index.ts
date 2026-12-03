@@ -1,4 +1,3 @@
-#!/usr/bin/env tsx
 
 
 import * as path from 'path';

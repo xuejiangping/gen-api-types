@@ -2,26 +2,32 @@
   "name": "gen-api-types",
   "version": "1.1.0",
   "description": "一个自动生成请求接口返回类型的 cli 小工具",
-  "main": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
   },
   "type": "module",
   "bin": {
-    "gen-api-types": "bin/index.js",
-    "gat": "bin/index.js"
+    "gen-api-types": "dist/cli.js",
+    "gat": "dist/cli.js"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/xuejiangping/gen-api-types.git"
   },
   "scripts": {
+    "build": "vite build && node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist/cli.d.ts', { force: true })\"",
     "test": "vitest",
     "publish:patch": "npm version patch && git push --tags  && npm publish",
     "publish:minor": "npm version minor && git push --tags  && npm publish",
     "preinstall": "echo preinstall 。。。",
     "postinstall": "echo postinstall 。。。",
-    "gat": "gat -o test/output test/api "
+    "gat": "gat -o test/output test/api ",
+    "xx": "echo;"
   },
   "keywords": [
     "generate types",
@@ -32,6 +38,7 @@
   ],
   "files": [
     "bin",
+    "dist",
     "src",
     "docs",
     "tsconfig.json",
@@ -46,6 +53,8 @@
   },
   "devDependencies": {
     "@types/node": "^24.3.1",
+    "typescript": "^5.9.3",
+    "unplugin-dts": "^1.1.2",
     "vite": "^8.2.2",
     "vitest": "^3.2.4"
   }
