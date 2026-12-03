@@ -6,7 +6,7 @@
 
 借助这个工具，我们可以通过装饰器来标记请求接口的类和方法，然后动态调用这些接口，并将接口返回的数据转换成类型文件，最后补全方法的返回类型
 
-![gen-api-types 工作流程](docs/images/workflow-steps.svg)
+![gen-api-types 工作流程](https://raw.githubusercontent.com/xuejiangping/gen-api-types/refs/heads/master/docs/images/workflow-steps.svg)
 
 > 注意：
 >
