@@ -8,7 +8,7 @@
 
 ![gen-api-types 工作流程](https://raw.githubusercontent.com/xuejiangping/gen-api-types/refs/heads/master/docs/images/workflow-steps.svg)
 
-> 注意：
+> tip：
 >
 > - API 方法会在 CLI 进程中真实执行，请确保运行所需的环境变量、网络权限和鉴权配置已经准备好
 

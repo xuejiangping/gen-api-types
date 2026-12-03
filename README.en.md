@@ -2,17 +2,13 @@
 
 #### Introduction
 
-🚀 A CLI tool for automatically generating API response types
+🚀 A CLI tool that automatically generates API response types
 
-In TypeScript projects, you often need to write API response types. Manually referring to API documentation can be tedious, especially when working with third-party APIs or incomplete documentation that requires debugging the endpoint before its response type can be written.
+Use decorators to mark API classes and methods. The CLI then invokes these APIs, converts their return values into type definition files, and completes the methods' return types.
 
-With this tool, you can mark API classes and methods with TypeScript decorators, call the marked methods, and convert the returned data into type definition files for use in your project.
+![gen-api-types workflow](https://raw.githubusercontent.com/xuejiangping/gen-api-types/refs/heads/master/docs/images/workflow-steps.svg)
 
-> Note:
->
-> 1. Because this tool uses TypeScript method decorators, APIs must be written as **API classes + API methods**.
-> 2. The CLI dynamically imports modules containing marked methods. Module-level code runs during import; decorators only register tasks, and the CLI calls the registered API methods afterward.
-> 3. API methods are executed for real in the CLI process. Make sure required environment variables, network access, and authentication are available.
+> Tip: API methods are executed in the CLI process. Make sure the required environment variables, network access, and authentication are available.
 
 #### Installation
 
@@ -307,7 +303,7 @@ The plugin processes `.ts` files and currently removes decorators named `gen_typ
 
 If you use `gen-api-types` in VS Code, you can install the companion extension [gen-api-types-vsce](https://github.com/xuejiangping/gen-api-types-vsce) to generate API return types from the context menu.
 
-![alt text](docs/images/image.png)
+![Using the VS Code extension](https://raw.githubusercontent.com/xuejiangping/gen-api-types/refs/heads/master/docs/images/vsce.png)
 
 The extension does not bundle the CLI. It invokes the version of `gen-api-types` installed locally in the current project.
 
