@@ -350,4 +350,23 @@ export default defineConfig({
 | `gen-api-types.tsConfigPath` | `-t, --ts_config_path` | 不传，由 CLI 使用默认值           |
 | `gen-api-types.isExported`   | `--isExported`         | `false`                           |
 
-插件本质上是对**cli** 的 VS Code 入口封装，类型分析、接口执行和类型文件生成仍由 `gen-api-types` 完
+插件本质上是对**cli** 的 VS Code 入口封装，类型分析、接口执行和类型文件生成仍由 `gen-api-types` 完成
+
+#### 可能的报错信息：
+
+##### ❌ 出错了 TypeError: Function expected
+
+检查tsconfig配置，这是一个ts小工具，需要用到装饰器等特性，所以检查项目装饰器相关配置`emitDecoratorMetadata` `experimentalDecorators`
+
+##### ❌ 出错了Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: No "exports" main defined in ...
+
+当前`exports`中只有`import`，所以目前在cjs环境中会出现这个错误，所以请确保项目在mjs环境下，可检查 `type`字段
+
+```json
+ "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  }
+```

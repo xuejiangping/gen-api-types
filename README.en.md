@@ -329,3 +329,24 @@ You can configure the CLI arguments in the VS Code settings:
 | `gen-api-types.isExported`   | `--isExported`         | `false`                                               |
 
 The extension is essentially a VS Code entry point for the CLI. Type analysis, API execution, and type-file generation are still handled by `gen-api-types`.
+
+#### Common errors
+
+##### ❌ `TypeError: Function expected`
+
+Check your `tsconfig.json` configuration. This TypeScript tool uses decorators, so make sure the decorator-related options `emitDecoratorMetadata` and `experimentalDecorators` are configured as required.
+
+##### ❌ `Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: No "exports" main defined in ...`
+
+The package currently provides only an `import` condition in `exports`, so it may fail in a CommonJS environment. Make sure your project uses ESM; for example, check the `type` field in `package.json`.
+
+```json
+{
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  }
+}
+```
