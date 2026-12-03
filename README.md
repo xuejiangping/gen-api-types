@@ -327,7 +327,7 @@ export default defineConfig({
 
 如果你在 VS Code 中使用 `gen-api-types` ，可以安装配套插件 [gen-api-types-vsce](https://github.com/xuejiangping/gen-api-types-vsce)，通过右键菜单生成 API 返回类型，终于不用再敲命令和脚本啦😄😄😄
 
-![alt text](docs/images/image.png)
+![vscode中使用](https://raw.githubusercontent.com/xuejiangping/gen-api-types/refs/heads/master/docs/images/vsce.png)
 
 插件不会内置 **cli**，它会调用当前业务项目本地安装的 `gen-api-types`：
 
