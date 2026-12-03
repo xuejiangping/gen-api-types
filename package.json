@@ -39,9 +39,7 @@
   "files": [
     "bin",
     "dist",
-    "src",
     "docs",
-    "tsconfig.json",
     "package.json"
   ],
   "author": "",
