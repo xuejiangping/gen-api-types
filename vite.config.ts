@@ -10,7 +10,12 @@ export default defineConfig({
   plugins: [
     dts({
       tsconfigPath: path.resolve(root, 'tsconfig.build.json'),
+      include: ['src/**/*.ts'],
+      exclude: ['test/**'],
       bundleTypes: true,
+      beforeWriteFile: (_filePath, content) => ({
+        content: content.replace(/(['"])(\.{1,2}\/[^'"]+)\.ts\1/g, '$1$2.d.ts$1'),
+      }),
     }),
   ],
   build: {
