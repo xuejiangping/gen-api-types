@@ -1,5 +1,15 @@
 #!/usr/bin/env node
 
+/**
+ * @file 入口文件
+ * @author  xuejiangping
+ * @description 入口文件，因为 cli 会动态引入api模块的ts文件，所以需要使用 tsx 来执行 cli 文件
+ * 所以需要这个文件来调用 tsx 来执行 cli 文件。npm 会为该文件创建一个软链接到 node_modules/.bin/gen-api-types，
+ * 用户执行 gen-api-types 命令时会执行此文件
+ */
+
+
+
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';
