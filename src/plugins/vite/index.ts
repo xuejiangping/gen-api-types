@@ -14,7 +14,6 @@ function escapeRegExp(value: string) {
  */
 export function removeDecorators(decorators: string[]): Plugin {
 
-  console.log('22222222', 22222222)
   const names = decorators.map(escapeRegExp).join('|');
 
   const decoratorRegex = new RegExp(
@@ -26,13 +25,9 @@ export function removeDecorators(decorators: string[]): Plugin {
     enforce: 'pre',
 
     transform(code, id) {
-      if (!/\.(ts|tsx)(\?.*)?$/.test(id)) {
-        return;
-      }
+      if (!/\.(ts|tsx)(\?.*)?$/.test(id)) return;
       const transformedCode = code.replace(decoratorRegex, '');
-
-      if (transformedCode === code) { return }
-
+      if (transformedCode === code) return;
       return {
         code: transformedCode,
         map: null
@@ -42,6 +37,5 @@ export function removeDecorators(decorators: string[]): Plugin {
 }
 
 export function removeGatDecorators() {
-  const decorators = [DECO_NAME_M, DECO_NAME_C]
-  return removeDecorators(decorators)
+  return removeDecorators([DECO_NAME_M, DECO_NAME_C])
 }

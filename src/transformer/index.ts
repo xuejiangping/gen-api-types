@@ -11,9 +11,6 @@ import { SourceList, TypeTransformer } from "./typeTransformer"
  */
 export async function createDeclarationFile(executeList: ExecuteApiMethodResult[], out_put_target: string, isExported: boolean) {
 
-
-
-
   const ttf = new TypeTransformer({ filePath: out_put_target, isExported })
 
   const sourceList: SourceList = executeList.map(({ data, typeName }) => ({ value: data, typeName }))
