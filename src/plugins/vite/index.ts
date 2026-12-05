@@ -1,7 +1,5 @@
 import type { Plugin } from 'vite';
 import { DECO_NAME_C, DECO_NAME_M } from '../../constant/index.ts';
-import { removeDecoratorsFromModulePaths } from '../../decotators/index.ts';
-import { scanner } from '../../generation/index.ts';
 
 
 
@@ -15,6 +13,8 @@ function escapeRegExp(value: string) {
  * @returns 
  */
 export function removeDecorators(decorators: string[]): Plugin {
+
+  console.log('22222222', 22222222)
   const names = decorators.map(escapeRegExp).join('|');
 
   const decoratorRegex = new RegExp(
@@ -29,12 +29,9 @@ export function removeDecorators(decorators: string[]): Plugin {
       if (!/\.(ts|tsx)(\?.*)?$/.test(id)) {
         return;
       }
-
       const transformedCode = code.replace(decoratorRegex, '');
 
-      if (transformedCode === code) {
-        return;
-      }
+      if (transformedCode === code) { return }
 
       return {
         code: transformedCode,
@@ -47,22 +44,4 @@ export function removeDecorators(decorators: string[]): Plugin {
 export function removeGatDecorators() {
   const decorators = [DECO_NAME_M, DECO_NAME_C]
   return removeDecorators(decorators)
-}
-
-
-export function vite_plugin_removeGatDecorators(): Plugin {
-  return {
-    name: 'vite-plugin-remove-gat-decorators',
-    apply: 'build',
-    async buildStart() {
-      const modulePaths = scanner.cacheResult
-      if (!modulePaths) {
-        throw new Error('[vite_plugin_removeGatDecorators] scanner.cacheResult is empty')
-      }
-      await removeDecoratorsFromModulePaths([...modulePaths.keys()], {
-        classDecos: [DECO_NAME_C],
-        methodDecos: [DECO_NAME_M]
-      })
-    }
-  }
 }

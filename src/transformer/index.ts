@@ -35,6 +35,7 @@ type TypeList = {
  * 会导致匹配出错，比如：将A模块下classA.methodB的类型Type_A 写到B模块下 lassA.methodB
  */
 export async function completeReturnTypeToApiMethod(scannerModuleMap: ScannerModuleMap, typeList: TypeList) {
+  let savePromise: Promise<void> | undefined
   traverseSourceFiles([...scannerModuleMap.keys()], {
     onTraverseClass(cdl) {
       return Boolean(cdl.getDecorator(DECO_NAME_C))
@@ -49,7 +50,12 @@ export async function completeReturnTypeToApiMethod(scannerModuleMap: ScannerMod
       }
     },
     onTraverseEnd(project) {
-      project.save().catch(err => console.error('[completeReturnTypeToApiMethod] traverseModuleMap failed'))
+      savePromise = project.save()
     }
   })
+
+  if (!savePromise) {
+    throw new Error('[completeReturnTypeToApiMethod] traverseModuleMap failed')
+  }
+  await savePromise
 }

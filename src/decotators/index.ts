@@ -65,6 +65,5 @@ export async function removeDecoratorsFromModulePaths(
   if (!savePromise) {
     throw new Error('[removeDecoratorsFromModulePaths] project traversal did not complete')
   }
-
   await savePromise
 }

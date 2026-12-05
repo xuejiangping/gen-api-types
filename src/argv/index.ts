@@ -2,7 +2,6 @@ import path from "node:path";
 import { parseArgs } from "util";
 
 
-// 1. 配置
 const PROJECT_ROOT = path.resolve();
 const OUTPUT_FILE = 'api-types.d.ts';
 const OUTPUT_DIR = PROJECT_ROOT
