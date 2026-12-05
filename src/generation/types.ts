@@ -10,5 +10,9 @@ export type ExecuteApiMethodResult = {
   data?: any, typeName: string, fullMethodName: string, error?: any
 }
 
-
-export type ScanModuleMap = Map<string, Set<string>>
+/**
+ *  类名+方法名, 
+ * className.methodNams
+ *  */
+export type FullMethodName = string
+export type ScannerModuleMap = Map<string, Set<FullMethodName>>

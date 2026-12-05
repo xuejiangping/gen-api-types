@@ -1,6 +1,8 @@
 // import 'reflect-metadata';
 
 import { registry } from "../generation/index.ts";
+import { traverseSourceFiles } from "../generation/scanner.ts";
+import { ScannerModuleMap } from "../generation/types.ts";
 import { createClassDecorator, createMethodDecorator } from "../utils/decoratorHelper.ts";
 
 
@@ -31,3 +33,29 @@ export const gen_type_m = createMethodDecorator(async (
   })
 })
 
+
+
+
+
+interface DecoratorsToRemove {
+  classDecos: string[]
+  methodDecos: string[]
+}
+/**
+ * 删除 scannerModuleMap 模块的装饰器
+ */
+export function removeDecorators(scannerModuleMap: ScannerModuleMap, decoratorsToRemove: DecoratorsToRemove) {
+
+  traverseSourceFiles([...scannerModuleMap.keys()], {
+    onTraverseClass(cdl) {
+      decoratorsToRemove.classDecos.forEach(decoName => cdl.getDecorator(decoName)?.remove())
+
+    },
+    onTraverseMethod(mdl) {
+      decoratorsToRemove.methodDecos.forEach(decoName => mdl.getDecorator(decoName)?.remove())
+    },
+    onTraverseEnd(project) {
+      project.save().catch(err => console.error('[removeDecorators] project save failed'))
+    }
+  })
+}

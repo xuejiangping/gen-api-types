@@ -1,6 +1,9 @@
 import type { Plugin } from 'vite';
 import { DECO_NAME_C, DECO_NAME_M } from '../../constant/index.ts';
 
+
+
+
 function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -16,7 +19,11 @@ export function removeDecorators(decorators: string[]): Plugin {
     `^[ \\t]*@(?:${names})(?:\\s*\\([\\s\\S]*?\\))?[ \\t]*\\r?\\n?`,
     'gm'
   );
-  console.log('11111111', 11111111)
+
+
+
+
+
   return {
     name: 'removeDecorators',
     enforce: 'pre',
