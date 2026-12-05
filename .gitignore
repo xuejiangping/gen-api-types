@@ -2,3 +2,4 @@ node_modules
 dist
 test/output
 note.md
+test/a.ts

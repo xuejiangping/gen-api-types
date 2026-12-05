@@ -2,7 +2,6 @@
 
 import { registry } from "../generation/index.ts";
 import { traverseSourceFiles } from "../generation/scanner.ts";
-import { ScannerModuleMap } from "../generation/types.ts";
 import { createClassDecorator, createMethodDecorator } from "../utils/decoratorHelper.ts";
 
 
@@ -38,24 +37,34 @@ export const gen_type_m = createMethodDecorator(async (
 
 
 interface DecoratorsToRemove {
-  classDecos: string[]
-  methodDecos: string[]
+  classDecos?: string[]
+  methodDecos?: string[]
 }
 /**
- * 删除 scannerModuleMap 模块的装饰器
+ * 删除模块中的装饰器
+ * @param decoratorsToRemove 需要删除的装饰器
  */
-export function removeDecorators(scannerModuleMap: ScannerModuleMap, decoratorsToRemove: DecoratorsToRemove) {
+export async function removeDecoratorsFromModulePaths(
+  modulePaths: string[],
+  decoratorsToRemove: DecoratorsToRemove = {}
+): Promise<void> {
+  let savePromise: Promise<void> | undefined
 
-  traverseSourceFiles([...scannerModuleMap.keys()], {
+  traverseSourceFiles(modulePaths, {
     onTraverseClass(cdl) {
-      decoratorsToRemove.classDecos.forEach(decoName => cdl.getDecorator(decoName)?.remove())
-
+      decoratorsToRemove.classDecos?.forEach(decoName => cdl.getDecorator(decoName)?.remove())
     },
     onTraverseMethod(mdl) {
-      decoratorsToRemove.methodDecos.forEach(decoName => mdl.getDecorator(decoName)?.remove())
+      decoratorsToRemove.methodDecos?.forEach(decoName => mdl.getDecorator(decoName)?.remove())
     },
     onTraverseEnd(project) {
-      project.save().catch(err => console.error('[removeDecorators] project save failed'))
+      savePromise = project.save()
     }
   })
+
+  if (!savePromise) {
+    throw new Error('[removeDecoratorsFromModulePaths] project traversal did not complete')
+  }
+
+  await savePromise
 }
